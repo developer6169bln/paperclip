@@ -1,0 +1,23 @@
+# Paperclip auf Railway: https://railway.app
+# 1. Neues Projekt → "Deploy from GitHub" (dieses Repo) oder CLI: railway up
+# 2. PostgreSQL hinzufügen (empfohlen); Variable DATABASE_URL verknüpfen
+# 3. Unter Variables u. a. setzen:
+#    HOST=0.0.0.0
+#    PAPERCLIP_DEPLOYMENT_MODE=local_trusted
+#    PAPERCLIP_HTTP_BASIC_USER=paperclip
+#    PAPERCLIP_HTTP_BASIC_PASSWORD=<dein Passwort>
+#    PAPERCLIP_MIGRATION_AUTO_APPLY=true
+#    DO_NOT_TRACK=1   (optional, Telemetrie aus)
+# 4. Öffentliche URL: Railway generiert HTTPS (Basic-Auth über TLS)
+#
+# Hinweis: Ohne DATABASE_URL nutzt der Container eingebettetes Postgres unter /paperclip —
+# ohne persistentes Volume gehen Daten bei Redeploy verloren. PostgreSQL-Plugin nutzen.
+
+[build]
+builder = "dockerfile"
+dockerfilePath = "Dockerfile"
+
+[deploy]
+healthcheckPath = "/api/health"
+healthcheckTimeout = 60
+restartPolicyType = "on_failure"

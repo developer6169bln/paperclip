@@ -431,10 +431,16 @@ export async function startServer(): Promise<StartedServer> {
     startupDbInfo = { mode: "embedded-postgres", dataDir, port };
   }
   
-  if (config.deploymentMode === "local_trusted" && !isLoopbackHost(config.host)) {
+  const httpBasicTrustBoundary = Boolean(process.env.PAPERCLIP_HTTP_BASIC_PASSWORD?.trim());
+  if (config.deploymentMode === "local_trusted" && !isLoopbackHost(config.host) && !httpBasicTrustBoundary) {
     throw new Error(
       `local_trusted mode requires loopback host binding (received: ${config.host}). ` +
-        "Use authenticated mode for non-loopback deployments.",
+        "Use authenticated mode for non-loopback deployments, or set PAPERCLIP_HTTP_BASIC_PASSWORD so HTTP Basic Auth is the trust boundary.",
+    );
+  }
+  if (httpBasicTrustBoundary && config.deploymentMode === "local_trusted" && !isLoopbackHost(config.host)) {
+    logger.warn(
+      "local_trusted is bound to a non-loopback host with PAPERCLIP_HTTP_BASIC_PASSWORD set; rely on strong credentials and HTTPS.",
     );
   }
   
